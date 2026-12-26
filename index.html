@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaSkill: свой отдел продаж или подрядчик</title>
+<style>
+:root{--ink:#14233b;--bg:#f3f6f8;--card:#fff;--mute:#5b6b80;--go:#0b7a63;--warn:#b93a32;--amber:#f2b134}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+section{background:var(--card);border-radius:12px;padding:20px}
+header{background:var(--ink);color:#fff;border-radius:12px;padding:28px 20px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.15;margin:0 0 12px}
+h2{font-size:20px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px 28px}
+.num b{display:block;font-size:30px}
+.num span{color:var(--mute);font-size:14px}
+header .num b{color:var(--amber)}
+header .num span{color:#c5cfdd}
+button{font:inherit;padding:8px 16px;margin:0 4px 12px 0;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:18px;background:var(--go);border-radius:4px;transition:width .3s}
+input[type=range]{width:100%;accent-color:var(--ink)}
+#status{font-size:24px;font-weight:700}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Переходить на свой отдел продаж, но поэтапно</h1>
+  <p>Начать с горячих заявок и вечерних смен. Подрядчика оставить на пики запусков.</p>
+  <div class="row">
+    <div class="num"><b>7</b><span>менеджеров в смене</span></div>
+    <div class="num"><b>10</b><span>в штате при 5/2</span></div>
+    <div class="num"><b>12</b><span>с резервом</span></div>
+    <div class="num"><b>8 ч 40 мин</b><span>медиана первого касания сейчас</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>Поток растёт</h2>
+  <div id="months"></div>
+  <div class="row">
+    <div class="num"><b id="warm"></b><span>тёплых контактов в день</span></div>
+    <div class="num"><b id="hot"></b><span>горячих заявок в день</span></div>
+    <div class="num"><b id="ratio"></b><span>контактов на одну заявку</span></div>
+  </div>
+  <div id="trend"></div>
+  <small>Дни живого запуска: в среднем 420 контактов, пик 690. Горячих заявок на пике 86.</small>
+</section>
+
+<section>
+  <h2>Воронка на 100 обращений</h2>
+  <div id="kinds"></div>
+  <div id="funnel"></div>
+  <small>Полная оплата считается за 14 дней.</small>
+</section>
+
+<section>
+  <h2>Отвечаем медленно, а пишут вечером</h2>
+  <div class="row">
+    <div class="num"><b>64%</b><span>контактов с 18:30 до 22:30</span></div>
+    <div class="num"><b>6%</b><span>получают ответ за 15 минут</span></div>
+    <div class="num"><b>34%</b><span>получают ответ за 3 рабочих часа</span></div>
+    <div class="num"><b>65%</b><span>сначала видят только автоответ</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Загрузка команды</h2>
+  <label for="n">Менеджеров в смене: <b id="nv"></b></label>
+  <input id="n" type="range" min="4" max="12" value="7">
+  <p id="status" aria-live="polite"></p>
+  <p id="load"></p>
+  <small>Сейчас у подрядчика 12 менеджеров, в смене в среднем 9,2: 96 звонков и 118 сообщений на человека в день, 128 минут телефонии, 6,2 ч активности.</small>
+</section>
+
+<section>
+  <h2>Расчёт штата</h2>
+  <p>В смене: 48 ч / 7 ч = 6,9, то есть <b>7 человек</b>.<br>
+  График 5/2: 48 × 7 дней / (7 × 5) = 9,6, то есть <b>10 человек</b>.<br>
+  Резерв около 20% на отпуска и болезни: <b>12 человек</b>.</p>
+  <small>Резерв 20% — допущение автора. Пики запусков он не покрывает. В задании указаны и «6 смен в неделю», и график 5/2; расчёт сделан по 5/2.</small>
+</section>
+
+<section>
+  <h2>Что делать</h2>
+  <button id="show" aria-expanded="false">Показать рекомендацию</button>
+  <div id="rec" hidden>
+    <ol>
+      <li>Пилот: своя группа берёт горячие заявки и вечерние часы.</li>
+      <li>Сравнить с подрядчиком скорость ответа и долю оплат.</li>
+      <li>Если пилот лучше, нарастить штат до 12 человек.</li>
+      <li>Пики запусков оставить подрядчику.</li>
+    </ol>
+    <small>Данные показывают проблему со скоростью, но не доказывают, что своя команда будет продавать лучше. Поэтому сначала пилот.</small>
+  </div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const months = {"Июнь":[92,9],"Июль":[127,14],"Август":[176,18]};
+const funnels = {"Тёплые контакты":[64,18,7],"Горячие заявки":[82,61,43]};
+const steps = ["Начали диалог","Заказ или деньги","Полная оплата"];
+const bar = (name, v, max) =>
+  `<div class="bar"><span>${name}</span><span><i style="width:${v/max*100}%"></i></span><b>${v}</b></div>`;
+
+function tabs(box, data, start, render) {
+  Object.keys(data).forEach(key => {
+    const b = document.createElement("button");
+    b.textContent = key;
+    b.onclick = () => {
+      [...box.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+      render(key);
+    };
+    box.append(b);
+    if (key === start) b.click();
+  });
+}
+
+tabs($("months"), months, "Август", m => {
+  const [warm, hot] = months[m];
+  $("warm").textContent = warm;
+  $("hot").textContent = hot;
+  $("ratio").textContent = (warm / hot).toFixed(1).replace(".", ",");
+  $("trend").innerHTML = Object.entries(months)
+    .map(([k, v]) => bar(k === m ? `<b>${k}</b>` : k, v[0], 176)).join("");
+});
+
+tabs($("kinds"), funnels, "Тёплые контакты", k => {
+  $("funnel").innerHTML = funnels[k].map((v, i) => bar(steps[i], v, 100)).join("");
+});
+
+$("n").oninput = () => {
+  const n = +$("n").value;
+  const hours = 48 / n;
+  $("nv").textContent = n;
+  $("status").textContent = n < 7 ? "Дефицит" : n === 7 ? "Баланс" : "Резерв";
+  $("status").style.color = n < 7 ? "var(--warn)" : "var(--go)";
+  $("load").textContent = `${hours.toFixed(1).replace(".", ",")} ч на человека, загрузка ${Math.round(hours / 7 * 100)}% смены`;
+};
+$("n").oninput();
+
+$("show").onclick = () => {
+  const open = $("rec").hidden;
+  $("rec").hidden = !open;
+  $("show").setAttribute("aria-expanded", open);
+  $("show").textContent = open ? "Скрыть рекомендацию" : "Показать рекомендацию";
+};
+</script>
+</body>
+</html>
